@@ -4,10 +4,24 @@
 #include "../core/SceneManager.hpp"
 #include "../core/Sequencer.hpp"
 #include <cmath>
+#include <iostream>
+#include <random>
 
 
     GameScene::GameScene(SceneManager *m) : Scene(m) {
         sequencer.SetBpm(manager -> GetBpm());
+
+        std::random_device rd;
+        std::mt19937 gen(rd());
+        std::uniform_int_distribution<int> laneDist(0, 15);
+        std::uniform_int_distribution<int> countDist(1, 8);
+
+        appearEnemyNum = countDist(gen);
+
+        for (int i = 0; i < appearEnemyNum; i++) {
+            randomLane = laneDist(gen);
+            enemies.push_back(std::make_unique<NormalEnemy>(randomLane));
+        }
     }
 
     void GameScene:: Update(float dt) {
@@ -15,18 +29,73 @@
         sequencer.Update(dt);
         gun.Update(sequencer.getCurrentStep());
 
+        if (sequencer.ConsumeRotationTrigger()) {
+            int step = sequencer.getCurrentStep();
+
+            for (auto it = enemies.begin(); it != enemies.end();) {
+                (*it) -> Update(step);
+
+                if ((*it) -> GetProgress() >= 3) {
+                    it = enemies.erase(it);
+                    hp--;
+                } else {
+                    ++it;
+                }
+            }
+
+            if (hp <= 0) {
+                manager -> ChangeScene(std::make_unique<ResultScene>(manager, false, score));
+                return;
+            }
+
+            if (step == 1) {
+                // ランダムエンジンの初期化
+                std::random_device rd;
+                std::mt19937 gen(rd());
+                std::uniform_int_distribution<int> laneDist(0, 15);
+                std::uniform_int_distribution<int> countDist(1, 8);
+
+                appearEnemyNum = countDist(gen);
+
+                for (int i = 0; i < appearEnemyNum; i++) {
+                    randomLane = laneDist(gen);
+                    enemies.push_back(std::make_unique<NormalEnemy>(randomLane));
+                }
+            }
+
+        }
+
         if (IsKeyPressed(KEY_SPACE)) {
             bullets.emplace_back(gun.GetCurrentLane());
         }
-        for (auto it = bullets.begin(); it != bullets.end(); ) {
-            it -> Update(dt);
 
-            if (it -> IsOutOfBounds()) {
-                // erase()は要素を消すだけでなく次の要素をreturnする
-                it = bullets.erase(it);
+        for (auto bIt = bullets.begin(); bIt != bullets.end();) {
+            bIt -> Update(dt);
+            bool bulletHit = false;
+
+            // 敵のレーンと銃のcurrentlaneが一致している、かつ、敵のradiusが銃の長さ以下になったときダメージをおって敵が消える
+            for (auto eIt = enemies.begin(); eIt != enemies.end();) {
+                if (bIt -> GetLane() == (*eIt) -> GetLane() && bIt -> GetDistance() >= (*eIt) -> GetCurrentRadius()) {
+                    if ((*eIt) -> GetProgress() == 0) {
+                        ++eIt;
+                    } else {
+                        (*eIt) -> TakeDamage();
+                        if ((*eIt) -> IsDead()) {
+                        score ++;
+                        eIt = enemies.erase(eIt);
+                        }
+                        bulletHit = true;
+                        break;
+                    }
+                } else {
+                    ++eIt;
+                }
+            }
+            // 敵に当たった、もしくは円から外れたら玉消す
+            if (bulletHit || bIt -> IsOutOfBounds()) {
+                bIt = bullets.erase(bIt);
             } else {
-                // eraseしないのであればただ次の要素に
-                ++it;
+                ++bIt;
             }
         }
     }
@@ -36,9 +105,14 @@
         DrawGrid(center, sequencer.getCurrentStep());
         gun.Draw();
 
+        for (const auto& enemy : enemies) {
+            enemy -> Draw(center);
+        }
         for (const auto& bullet : bullets) {
             bullet.Draw(center);
         }
+
+        DrawText(TextFormat("HP: %d", hp), 20, 20, 30, WHITE);
     }
 
     void GameScene::DrawGrid(Vector2 center, int activeStep) const {
@@ -84,5 +158,11 @@
 
             DrawLineV(start, end, WHITE);
         }
+
+        // 現在のステップの背景に半透明の図形い描画
+        float startAngle = (activeStep - 1) * stepDegrees - 90.0f;
+        float endAngle = activeStep * stepDegrees - 90.0f;
+        DrawRing(center, innerRadius, outerRadius, startAngle, endAngle, 16, Fade(WHITE, 0.3f));
+
 
     }

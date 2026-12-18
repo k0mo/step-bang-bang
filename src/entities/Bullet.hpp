@@ -5,7 +5,7 @@
 class Bullet {
 private:
     float speed = 4000.0f;
-    float thickness = 4.0f;
+    float thickness = 15.0f;
     int currentLane = 0;
     float distance = 40.0f;
     float maxDistance = 900.0f;
@@ -18,4 +18,11 @@ public:
     void Draw (Vector2 center) const;
 
     bool IsOutOfBounds();
+
+    int GetLane() const {
+        return currentLane;
+    }
+    float GetDistance() const {
+        return distance;
+    }
 };

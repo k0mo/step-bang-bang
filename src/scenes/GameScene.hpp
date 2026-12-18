@@ -1,8 +1,9 @@
 #include <raylib.h>
-#include <iostream>
 #include <vector>
+#include <memory>
 #include "../core/Sequencer.hpp"
-#include "../entities/Enemy.hpp"
+#include "../entities/NormalEnemy.hpp"
+#include "../entities/TankEnemy.hpp"
 #include "../entities/Gun.hpp"
 #include "../entities/Bullet.hpp"
 #include "Scene.hpp"
@@ -17,8 +18,12 @@ private:
     int screenH = GetScreenHeight();
     Sequencer sequencer;
     Gun gun;
-    std::vector<Enemy> enemies;
+    std::vector<std::unique_ptr<Enemy>> enemies;
     std::vector<Bullet> bullets;
+    // 0~15レーンの乱数を格納するやつ
+    int randomLane;
+    int appearEnemyNum;
+    int hp = 3;
 
     void DrawGrid(Vector2 center, int activeStep) const;
 
