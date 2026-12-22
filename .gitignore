@@ -1,3 +1,26 @@
+# Build folders
+build/
+bin/
+obj/
+out/
+
+# Compiled binaries & object files
 *.exe
-*.dsym
-main
+*.out
+*.app
+*.o
+*.obj
+*.pdb
+*.ilk
+*.dll
+*.so
+*.dylib
+*.a
+*.lib
+
+# IDE & OS clutter
+.vs/
+.vscode/
+*.user
+.DS_Store
+Thumbs.db

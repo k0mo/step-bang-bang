@@ -2,9 +2,7 @@
 #include <cmath>
 
 void NormalEnemy::Update(int step) {
-    if(step == 1) {
-        Advance();
-    }
+    Enemy::Update(step);
 }
 
 void NormalEnemy::Draw(Vector2 center) const {
@@ -28,6 +26,3 @@ void NormalEnemy::Draw(Vector2 center) const {
     }
 }
 
-void NormalEnemy::Advance() {
-    progressNumber++;
-}

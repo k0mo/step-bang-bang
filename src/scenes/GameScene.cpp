@@ -6,22 +6,14 @@
 #include <cmath>
 #include <iostream>
 #include <random>
+#include <algorithm>
 
 
     GameScene::GameScene(SceneManager *m) : Scene(m) {
         sequencer.SetBpm(manager -> GetBpm());
 
-        std::random_device rd;
-        std::mt19937 gen(rd());
-        std::uniform_int_distribution<int> laneDist(0, 15);
-        std::uniform_int_distribution<int> countDist(1, 8);
+        SpawnEnemies();
 
-        appearEnemyNum = countDist(gen);
-
-        for (int i = 0; i < appearEnemyNum; i++) {
-            randomLane = laneDist(gen);
-            enemies.push_back(std::make_unique<NormalEnemy>(randomLane));
-        }
     }
 
     void GameScene:: Update(float dt) {
@@ -49,18 +41,7 @@
             }
 
             if (step == 1) {
-                // ランダムエンジンの初期化
-                std::random_device rd;
-                std::mt19937 gen(rd());
-                std::uniform_int_distribution<int> laneDist(0, 15);
-                std::uniform_int_distribution<int> countDist(1, 8);
-
-                appearEnemyNum = countDist(gen);
-
-                for (int i = 0; i < appearEnemyNum; i++) {
-                    randomLane = laneDist(gen);
-                    enemies.push_back(std::make_unique<NormalEnemy>(randomLane));
-                }
+                SpawnEnemies();
             }
 
         }
@@ -116,23 +97,18 @@
     }
 
     void GameScene::DrawGrid(Vector2 center, int activeStep) const {
-        const float innerRadius = 40.0f;
-        const float outerRadius = 400.0f;
-        const float damageBorder = 100.0f;
-        const int totalLines = 16;
         const Color gridColor = Fade(WHITE, 0.8f);
-        const float step = (outerRadius - damageBorder) / 3.0f;
         const int dashCount = 128;
         const int totalSegments = dashCount * 2;
         const float angleStep = (2.0 * PI) / totalSegments;
 
-        const float stepDegrees = 360.0f / totalLines;
+        const float stepDegrees = 360.0f / GridConfig::TOTAL_LANES;
 
-        DrawCircleLines(center.x, center.y, innerRadius, WHITE);
-        DrawCircleLines(center.x, center.y, outerRadius, WHITE);
-        DrawCircleLines(center.x, center.y, damageBorder, WHITE);
+        // DrawCircleLines(center.x, center.y, innerRadius, WHITE);
+        DrawCircleLines(center.x, center.y, GridConfig::OUTER_RADIUS, WHITE);
+        DrawCircleLines(center.x, center.y, GridConfig::DAMAGE_BORDER, RED);
 
-        for (float divider = damageBorder + step; divider < outerRadius; divider += step) {
+        for (float divider = GridConfig::DAMAGE_BORDER + GridConfig::STEP_DISTANCE; divider < GridConfig::OUTER_RADIUS; divider += GridConfig::STEP_DISTANCE) {
             for (int s = 0; s < totalSegments; s += 2) {
                 float a1 = s * angleStep;
                 float a2 = (s + 1) * angleStep;
@@ -144,16 +120,16 @@
             }
         }
 
-        for (int i = 0; i < totalLines; ++i) {
+        for (int i = 0; i < GridConfig::TOTAL_LANES; ++i) {
             float angle = i * (PI / 8.0f) - (PI / 2.0f);
             Vector2 start = {
-                center.x + cosf(angle) * innerRadius,
-                center.y + sinf(angle) * innerRadius
+                center.x + cosf(angle) * GridConfig::DAMAGE_BORDER,
+                center.y + sinf(angle) * GridConfig::DAMAGE_BORDER
             };
 
             Vector2 end = {
-                center.x + cosf(angle) * outerRadius,
-                center.y + sinf(angle) * outerRadius
+                center.x + cosf(angle) * GridConfig::OUTER_RADIUS,
+                center.y + sinf(angle) * GridConfig::OUTER_RADIUS
             };
 
             DrawLineV(start, end, WHITE);
@@ -162,7 +138,33 @@
         // 現在のステップの背景に半透明の図形い描画
         float startAngle = (activeStep - 1) * stepDegrees - 90.0f;
         float endAngle = activeStep * stepDegrees - 90.0f;
-        DrawRing(center, innerRadius, outerRadius, startAngle, endAngle, 16, Fade(WHITE, 0.3f));
+        DrawRing(center, GridConfig::DAMAGE_BORDER, GridConfig::OUTER_RADIUS, startAngle, endAngle, 16, Fade(WHITE, 0.3f));
+    }
 
+    //このメソッドにそれぞれの敵に異なるレーンを割り当てる処理も書く
+    void GameScene::SpawnEnemies() {
+        std::random_device rd;
+        std::mt19937 gen(rd());
+
+        //ランダム出現数
+        std::uniform_int_distribution<int> countDist(3, 8);
+        //敵の種類をランダムに選ぶ
+        std::uniform_int_distribution<int> enemyDist(0, 1);
+
+        //レーン数を持つvectorを作りそれをシャッフル
+        std::vector<int> lanes = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
+        std::shuffle(lanes.begin(), lanes.end(), gen);
+
+        appearEnemyNum = countDist(gen);
+
+        //enemiesの中身を、レーンを割り当てて生成
+        for (int i = 0; i < appearEnemyNum; i++) {
+            int lane = lanes[i];
+            if (enemyDist(gen) == 0) {
+                enemies.push_back(std::make_unique<NormalEnemy>(lane));
+            } else if (enemyDist(gen) == 1) {
+                enemies.push_back(std::make_unique<TankEnemy>(lane));
+            }
+        }
 
     }

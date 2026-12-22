@@ -7,6 +7,7 @@
 #include "../entities/Gun.hpp"
 #include "../entities/Bullet.hpp"
 #include "Scene.hpp"
+#include "../core/GridConfig.hpp"
 
 class SceneManager;
 
@@ -26,6 +27,7 @@ private:
     int hp = 3;
 
     void DrawGrid(Vector2 center, int activeStep) const;
+    void SpawnEnemies();
 
 public:
     explicit GameScene(SceneManager *m);
