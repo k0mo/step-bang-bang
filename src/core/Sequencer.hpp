@@ -17,7 +17,10 @@ public:
     void Update(float dt);
 
     void SetBpm(float selectedBpm) {
-        bpm = selectedBpm;
+        if (selectedBpm > 0.0f) {
+            bpm = selectedBpm;
+            duration = 60.0f / bpm;
+        }
     }
 
     bool ConsumeRotationTrigger() {
