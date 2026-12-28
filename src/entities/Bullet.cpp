@@ -15,7 +15,7 @@
         };
 
 
-        DrawCircleV(pos, thickness, YELLOW);
+        DrawCircleV(pos, thickness, WHITE);
     }
 
     bool Bullet::IsOutOfBounds() {
