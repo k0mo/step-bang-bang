@@ -33,11 +33,15 @@ private:
     bool isPaused = false;
     int totalScore = 0;
 
+    Sound metronomeSfx1;
+    Sound metronomeSfx2;
+
     void DrawGrid(Vector2 center, int activeStep) const;
     void SpawnEnemies();
 
 public:
     explicit GameScene(SceneManager *m);
+    ~GameScene();
     void Update(float dt) override;
     void Draw() override;
 };

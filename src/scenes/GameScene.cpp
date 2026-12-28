@@ -13,8 +13,18 @@
         currentBpm = manager -> GetBpm();
         sequencer.SetBpm(manager -> GetBpm());
 
+        metronomeSfx1 = LoadSound("src/assets/metronome_1.wav");
+        metronomeSfx2 = LoadSound("src/assets/metronome_2.wav");
+        SetSoundPitch(metronomeSfx1, 0.1f);
+        SetSoundVolume(metronomeSfx1, 0.4f);
+
         SpawnEnemies();
 
+    }
+
+    GameScene::~GameScene() {
+        UnloadSound(metronomeSfx1);
+        UnloadSound(metronomeSfx2);
     }
 
     void GameScene:: Update(float dt) {
@@ -41,6 +51,12 @@
 
         if (sequencer.ConsumeRotationTrigger()) {
             int step = sequencer.getCurrentStep();
+
+            if (step % 4 == 0) {
+                PlaySound(metronomeSfx2);
+            } else {
+                PlaySound(metronomeSfx1);
+            }
 
             for (auto it = enemies.begin(); it != enemies.end();) {
                 (*it) -> Update(step);

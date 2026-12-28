@@ -6,9 +6,11 @@ Game::Game() {
     InitWindow(1280, 800, "Test 1");
     SetTargetFPS(60);
     sceneManager.ChangeScene(std::make_unique<TitleScene>(&sceneManager));
+    InitAudioDevice();
 };
 
 Game::~Game() {
+    CloseAudioDevice();
     CloseWindow();
 }
 
