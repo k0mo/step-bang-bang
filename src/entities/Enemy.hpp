@@ -7,14 +7,16 @@ protected:
     int hp;
     int assignedLane;
     int progressNumber = 0;
+    int score;
 
     static constexpr float STEP_DISTANCE = (GridConfig::OUTER_RADIUS - GridConfig::DAMAGE_BORDER) / 3.0f;
     static constexpr int TOTAL_LANES = 16;
 
 public:
-    Enemy(int h, int l) {
+    Enemy(int h, int l, int s) {
         hp = h;
         assignedLane = l;
+        score = s;
     }
     virtual ~Enemy() = default;
 
@@ -65,6 +67,10 @@ public:
     //各レーンの弧の長さ
     float GetLaneArcLength() const {
         return GetCircumference() / TOTAL_LANES;
+    }
+
+    int GetScore() const {
+        return score;
     }
 };
 

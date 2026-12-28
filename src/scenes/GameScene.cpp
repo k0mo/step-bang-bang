@@ -10,6 +10,7 @@
 
 
     GameScene::GameScene(SceneManager *m) : Scene(m) {
+        currentBpm = manager -> GetBpm();
         sequencer.SetBpm(manager -> GetBpm());
 
         SpawnEnemies();
@@ -17,6 +18,23 @@
     }
 
     void GameScene:: Update(float dt) {
+        // ポーズ画面の処理
+        if (IsKeyPressed(KEY_P)) {
+            isPaused = !isPaused;
+            return;
+        }
+
+        if (isPaused) {
+            PauseAction action = pauseMenu.Update();
+            if (action == PauseAction::Resume) {
+                isPaused = false;
+            } else if (action == PauseAction::Restart) {
+                manager -> ChangeScene(std::make_unique<GameScene>(manager));
+            } else if (action == PauseAction::BackToTitle) {
+                manager -> ChangeScene(std::make_unique<TitleScene>(manager));
+            }
+            return;
+        }
         gameTimer += dt;
         sequencer.Update(dt);
         gun.Update(sequencer.getCurrentStep());
@@ -62,7 +80,7 @@
                     } else {
                         (*eIt) -> TakeDamage();
                         if ((*eIt) -> IsDead()) {
-                        score ++;
+                        totalScore += (*eIt) -> GetScore();
                         eIt = enemies.erase(eIt);
                         }
                         bulletHit = true;
@@ -79,6 +97,7 @@
                 ++bIt;
             }
         }
+
     }
 
     void GameScene:: Draw() {
@@ -93,7 +112,17 @@
             bullet.Draw(center);
         }
 
+        // hp表示
         DrawText(TextFormat("HP: %d", hp), 20, 20, 30, WHITE);
+        // bpm表示
+        DrawText(TextFormat("BPM : %.0f", currentBpm), 20, 60, 30, WHITE);
+
+        // totalScore表示
+        DrawText(TextFormat("SCORE : %d" , totalScore), 20, 100, 30, WHITE);
+
+        if (isPaused) {
+            pauseMenu.Draw(screenW, screenH);
+        }
     }
 
     void GameScene::DrawGrid(Vector2 center, int activeStep) const {

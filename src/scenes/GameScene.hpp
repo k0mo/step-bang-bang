@@ -8,11 +8,15 @@
 #include "../entities/Bullet.hpp"
 #include "Scene.hpp"
 #include "../core/GridConfig.hpp"
+#include "../scenes/TitleScene.hpp"
+#include "../panels/PauseMenu.hpp"
 
 class SceneManager;
 
 class GameScene :  public Scene {
 private:
+    PauseMenu pauseMenu;
+
     float gameTimer = 0.0f;
     int score = 0;
     int screenW = GetScreenWidth();
@@ -25,6 +29,9 @@ private:
     int randomLane;
     int appearEnemyNum;
     int hp = 3;
+    float currentBpm = 120.0f;
+    bool isPaused = false;
+    int totalScore = 0;
 
     void DrawGrid(Vector2 center, int activeStep) const;
     void SpawnEnemies();

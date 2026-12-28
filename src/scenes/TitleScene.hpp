@@ -19,6 +19,8 @@ public:
     explicit TitleScene(SceneManager *m) : Scene(m) {};
     void Update(float deltaTime) override;
     void Draw() override;
-    void GetBpm() const;
+    float GetBpm()  {
+       return enteredBpm;
+    };
     void SetBpm(float bpm);
 };

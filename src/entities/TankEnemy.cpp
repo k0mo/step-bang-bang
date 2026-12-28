@@ -34,6 +34,6 @@ void TankEnemy::Draw(Vector2 center) const {
         DrawTriangle(vTip, vRight, vLeft, color);
     } else {
         Color color = WHITE;
-        DrawTriangle(vTip, vRight, vLeft, color);
+        DrawTriangle(vTip, vRight, vLeft, hp == 1 ? damagedColor : color);
     }
 }
