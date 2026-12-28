@@ -18,6 +18,8 @@ class PauseMenu {
     Rectangle restartButton = {resumeButton.x + buttonWidth + padding, screenH / 2.0f - buttonHeight / 2.0f, buttonWidth, buttonHeight};
     Rectangle backButton = {restartButton.x + buttonWidth + padding, screenH / 2.0f - buttonHeight / 2.0f, buttonWidth, buttonHeight};
 
+    void DrawButton(Rectangle rect, const char* text, bool isHovered) const;
+
     public:
     PauseAction Update();
     void Draw( int screenW , int screenH);

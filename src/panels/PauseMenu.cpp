@@ -27,7 +27,22 @@ void PauseMenu::Draw(int screenW, int screenH) {
     // ポーズ画面の背景にあたる
     DrawRectangle(0, 0, screenW, screenH, Fade(BLACK, 0.6f));
 
-    DrawRectangleLinesEx(resumeButton, 10.0f , hoverResume ? WHITE : GRAY);
-    DrawRectangleLinesEx(restartButton, 10.0f , hoverRestart ? WHITE : GRAY);
-    DrawRectangleLinesEx(backButton, 10.0f, hoverBack ? WHITE : GRAY);
+    DrawButton(resumeButton, "RESUME", hoverResume);
+    DrawButton(restartButton, "RESTART", hoverRestart);
+    DrawButton(backButton, "BACK", hoverBack);
+
+
+}
+
+void PauseMenu::DrawButton (Rectangle rect, const char* text, bool isHovered) const {
+    Color color = isHovered ? WHITE : GRAY;
+    DrawRectangleLinesEx(rect, 10.0f, color);
+
+    int fontSize = 30;
+    int textWidth = MeasureText(text, fontSize);
+    // テキストの中心座標を計算
+    int textX = static_cast<int> (rect.x + (rect.width - textWidth) / 2.0f);
+    int textY = static_cast<int> (rect.y + (rect.height - fontSize) / 2.0f);
+
+    DrawText(text, textX, textY, fontSize, color);
 }
