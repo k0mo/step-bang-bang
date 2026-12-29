@@ -79,7 +79,7 @@
 
         }
 
-        if (IsKeyPressed(KEY_SPACE)) {
+        if (IsKeyPressed(KEY_SPACE) || IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
             bullets.emplace_back(gun.GetCurrentLane());
         }
 
