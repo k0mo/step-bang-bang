@@ -15,8 +15,7 @@
 
         metronomeSfx1 = LoadSound("src/assets/metronome_1.wav");
         metronomeSfx2 = LoadSound("src/assets/metronome_2.wav");
-        SetSoundPitch(metronomeSfx1, 0.1f);
-        SetSoundVolume(metronomeSfx1, 0.4f);
+        SetSoundVolume(metronomeSfx1, 0.6f);
 
         SpawnEnemies();
 
